@@ -425,11 +425,11 @@
     if (s) toast("Услуга выбрана: " + s.name);
   });
 
-  // ---------- Демо-кнопки мессенджеров ----------
-  $all("[data-demo]").forEach(function (a) {
+  // ---------- Демо-кнопки мессенджеров и телефона ----------
+  $all("[data-demo], [data-demo-text]").forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      toast("Демо: здесь будет ссылка на " + a.getAttribute("data-demo"));
+      toast(a.getAttribute("data-demo-text") || "Демо: здесь будет ссылка на " + a.getAttribute("data-demo"));
     });
   });
 
