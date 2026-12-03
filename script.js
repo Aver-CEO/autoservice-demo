@@ -7,7 +7,7 @@
     { id: "to", name: "ТО и замена масла", desc: "Масло, фильтры, проверка жидкостей и ходовой по регламенту", price: 1500, duration: "≈ 1 ч" },
     { id: "diag", name: "Компьютерная диагностика", desc: "Считываем ошибки всех блоков, объясняем, что срочно, а что подождёт", price: 1000, duration: "≈ 40 мин" },
     { id: "align", name: "Развал-схождение", desc: "3D-стенд, распечатка параметров до и после регулировки", price: 2000, duration: "≈ 1 ч" },
-    { id: "susp", name: "Ремонт подвески", desc: "Стойки, рычаги, сайлентблоки, шаровые - находим стук и устраняем", price: 2500, duration: "от 2 ч" },
+    { id: "susp", name: "Ремонт подвески", desc: "Стойки, рычаги, сайлентблоки, шаровые. Находим стук и устраняем", price: 2500, duration: "от 2 ч" },
     { id: "brakes", name: "Тормозная система", desc: "Колодки, диски, суппорты, замена тормозной жидкости", price: 1500, duration: "≈ 1,5 ч" },
     { id: "elec", name: "Автоэлектрика", desc: "Проводка, генератор, стартер, свет, сигнализации", price: 1500, duration: "от 1 ч" },
     { id: "tires", name: "Сезонная замена шин", desc: "Снятие, монтаж, балансировка четырёх колёс", price: 2000, duration: "≈ 40 мин" }
@@ -42,6 +42,9 @@
     for (var i = 0; i < SERVICES.length; i++) if (SERVICES[i].id === id) return SERVICES[i];
     return null;
   }
+  // Плавная прокрутка только если человек не просил убрать анимацию
+  var reducedMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function scrollBehavior() { return reducedMotion && reducedMotion.matches ? "auto" : "smooth"; }
   function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function dateLong(d) { return d.getDate() + " " + MONTHS[d.getMonth()] + ", " + DOW_FULL[d.getDay()]; }
 
@@ -223,7 +226,7 @@
       (problem ? row("Проблема", problem) : "") +
       (state.done ? row("Имя", state.name) + row("Телефон", state.phone) : "") +
       "</dl>" +
-      '<div class="summary__total"><span>Стоимость</span><strong' + (s ? "" : ' class="is-empty"') + ">" + (s ? price(s.price) : "после выбора услуги") + "</strong></div>";
+      '<div class="summary__total"><span>Стоимость</span><strong' + (s ? "" : ' class="is-empty"') + ">" + (s ? price(s.price) : "не выбрано") + "</strong></div>";
   }
 
   function renderDone() {
@@ -233,7 +236,7 @@
       '<p class="success__text">' + esc(state.name) + ", ждём вас в ГАРАЖ 23. Бокс подготовим к вашему приезду.</p>" +
       '<div class="ticket">' + summaryList() + "</div>" +
       '<aside class="pitch">' +
-        '<p class="pitch__text">Так ваши клиенты будут записываться к вам - без звонков в разгар работы.</p>' +
+        '<p class="pitch__text">Так к вам будут записываться клиенты. Без звонков в разгар работы.</p>' +
         '<p class="pitch__text pitch__text--strong">Хотите такой сайт для своего автосервиса? Сделаю за 3-4 дня.</p>' +
         '<a class="btn btn--primary pitch__btn" href="https://t.me/avmapa" target="_blank" rel="noopener">Написать Максиму в Telegram</a>' +
       "</aside>" +
@@ -272,7 +275,7 @@
     var top = app.getBoundingClientRect().top;
     var headerH = $("#header").offsetHeight;
     if (top < headerH || top > window.innerHeight * 0.6) {
-      window.scrollTo({ top: window.pageYOffset + top - headerH - 12, behavior: "smooth" });
+      window.scrollTo({ top: window.pageYOffset + top - headerH - 12, behavior: scrollBehavior() });
     }
     panel.focus({ preventScroll: true });
   }
@@ -305,7 +308,7 @@
       var times = $("#times");
       var r = times.getBoundingClientRect();
       if (r.bottom > window.innerHeight) {
-        window.scrollTo({ top: window.pageYOffset + r.bottom - window.innerHeight + 24, behavior: "smooth" });
+        window.scrollTo({ top: window.pageYOffset + r.bottom - window.innerHeight + 24, behavior: scrollBehavior() });
       }
     } else if (t.hasAttribute("data-pick-hour")) {
       state.hour = Number(t.getAttribute("data-pick-hour"));
@@ -416,7 +419,7 @@
     state.step = Math.min(firstIncomplete(), STEPS);
     render();
     var top = app.getBoundingClientRect().top + window.pageYOffset - $("#header").offsetHeight - 12;
-    window.scrollTo({ top: top, behavior: "smooth" });
+    window.scrollTo({ top: top, behavior: scrollBehavior() });
     panel.focus({ preventScroll: true });
     var s = findService(state.service);
     if (s) toast("Услуга выбрана: " + s.name);

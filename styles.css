@@ -50,9 +50,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
 /* ---------- Шапка ---------- */
 .header {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(22, 24, 27, .92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .header__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--header-h); }
@@ -159,11 +157,10 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
   display: flex; flex-direction: column; gap: 10px;
   background: var(--bg-2);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
   border-radius: var(--radius);
   padding: 20px 18px 18px;
 }
-.service__num { position: absolute; top: 16px; right: 18px; font: 600 14px/1 var(--head); color: #4a5059; }
+.service__num { position: absolute; top: 16px; right: 18px; font: 600 16px/1 var(--head); color: var(--accent); }
 .service__name { font: 600 22px/1.15 var(--head); text-transform: uppercase; letter-spacing: .02em; padding-right: 30px; }
 .service__desc { color: var(--muted); font-size: 14.5px; flex: 1; }
 .service__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 0 6px; }
@@ -258,7 +255,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
 .chip {
   font-size: 12.5px; font-weight: 600;
   background: var(--bg-3); border: 1px solid var(--line);
-  border-radius: 99px; padding: 4px 10px;
+  border-radius: var(--radius); padding: 4px 10px;
 }
 
 .options { display: grid; gap: 8px; margin-top: 18px; }
@@ -287,7 +284,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
   transition: border-color .15s;
 }
 .field textarea { resize: vertical; min-height: 110px; line-height: 1.45; }
-.field input::placeholder, .field textarea::placeholder { color: #6b717a; }
+.field input::placeholder, .field textarea::placeholder { color: #8A9098; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
 .field__opt { font-weight: 500; color: #6b717a; margin-left: 4px; }
 .field .hints { margin-top: 4px; }
@@ -298,7 +295,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
 
 .hints { display: flex; flex-wrap: wrap; gap: 8px; }
 .hint {
-  background: var(--bg-3); border: 1px solid var(--line); border-radius: 99px;
+  background: var(--bg-3); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 8px 12px; font-size: 13.5px; font-weight: 600; cursor: pointer;
 }
 .hint:hover { border-color: var(--accent); color: var(--accent); }
@@ -485,7 +482,8 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
   .slots { gap: 8px; }
   .stepper__l { font-size: 15px; }
   .reviews { grid-template-columns: repeat(2, 1fr); }
-  .reviews .review:last-child { grid-column: span 2; }
+  .reviews .review:first-child { grid-column: span 2; }
+  .reviews .review:first-child .review__text { font-size: 20px; line-height: 1.5; max-width: 60ch; }
   .panel { padding: 28px; }
   .contacts__btns .btn { flex: 0 0 auto; min-width: 150px; }
 }
@@ -513,8 +511,8 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
   .options { grid-template-columns: 1fr 1fr; }
   .panel__nav { justify-content: flex-end; }
   .panel__nav .btn { flex: 0 0 auto; min-width: 160px; }
-  .reviews { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .reviews .review:last-child { grid-column: auto; }
+  .reviews { gap: 16px; }
+  .reviews .review:first-child { padding: 32px 36px; }
   .contacts { grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: stretch; }
   .map { min-height: 420px; }
   .sticky-cta { display: none; }
@@ -580,4 +578,11 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
   .footer--doc .footer__inner { grid-template-columns: auto 1fr; }
   .footer--doc .footer__legal { justify-self: end; }
   .footer__side { justify-items: end; }
+}
+
+/* ---------- Без анимации, если так настроено в системе ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .btn:active { transform: none; }
 }
