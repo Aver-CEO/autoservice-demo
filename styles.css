@@ -522,3 +522,62 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
   .footer__inner { grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; }
   .toast { bottom: 32px; }
 }
+
+/* ---------- Согласие в форме записи ---------- */
+.consent { position: relative; }
+.check { display: flex; align-items: flex-start; gap: 20px; min-height: 44px; padding: 10px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Невидимый input сам и есть зона нажатия 44x44 вокруг квадрата */
+.field .check__input { position: absolute; top: 0; left: 0; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.check__box {
+  flex: 0 0 24px; height: 24px;
+  display: grid; place-items: center;
+  background: var(--bg-2); border: 2px solid var(--line); border-radius: 4px;
+  transition: background .15s, border-color .15s;
+}
+.check__box svg { width: 16px; height: 16px; fill: none; stroke: var(--on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.check:hover .check__box { border-color: #545b65; }
+.check__input:checked + .check__box { background: var(--accent); border-color: var(--accent); }
+.check__input:checked + .check__box svg { opacity: 1; }
+.check__input:focus-visible + .check__box { outline: 2px solid var(--accent); outline-offset: 3px; }
+.field.has-error .check__box { border-color: #ff6b5a; }
+.check__text { font-size: 14px; line-height: 1.5; color: #d9d6d0; padding-top: 1px; }
+.check__text a { color: var(--accent); text-underline-offset: 2px; }
+.consent .field__error { margin-left: 44px; }
+
+/* ---------- Подвал: документы ---------- */
+.footer__side { display: grid; gap: 8px; }
+.footer__legal { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.footer__legal a { display: inline-block; padding: 6px 0; font-weight: 600; text-underline-offset: 3px; }
+.footer__legal a[aria-current="page"] { color: var(--muted); text-decoration: none; }
+
+/* ---------- Страницы документов ---------- */
+.doc { padding: 40px 0 64px; }
+.doc__body { max-width: 68ch; }
+.doc__title { font: 700 clamp(32px, 8vw, 52px)/1.05 var(--head); text-transform: uppercase; letter-spacing: .01em; }
+.doc__meta { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.doc__body > p { margin-top: 22px; }
+.doc__section { margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
+.doc__section h2 { font: 600 22px/1.2 var(--head); text-transform: uppercase; letter-spacing: .02em; }
+.doc__section > p, .doc__section > ul, .doc__section > dl { margin-top: 12px; }
+.doc ul { margin-bottom: 0; padding-left: 22px; }
+.doc li + li { margin-top: 6px; }
+.doc li::marker { color: var(--accent); }
+.doc a { color: var(--accent); text-underline-offset: 3px; }
+.doc__props { margin: 0; }
+.doc__props div { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.doc__props dt { font-size: 13px; font-weight: 700; color: var(--muted); }
+.doc__props dd { margin: 0; font-weight: 600; }
+.doc__note { padding-top: 24px; border-top: 1px solid var(--line); margin-top: 34px; }
+.ph { color: var(--accent-2); font-weight: 600; }
+.nowrap { white-space: nowrap; }
+.doc-page .footer { padding-bottom: 40px; }
+
+@media (min-width: 640px) {
+  .doc__props div { grid-template-columns: 200px 1fr; gap: 16px; }
+}
+@media (min-width: 1000px) {
+  .doc { padding: 72px 0 100px; }
+  .footer--doc .footer__inner { grid-template-columns: auto 1fr; }
+  .footer--doc .footer__legal { justify-self: end; }
+  .footer__side { justify-items: end; }
+}

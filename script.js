@@ -98,7 +98,7 @@
 
   // ---------- Онлайн-запись: услуга, время, контакты ----------
   function emptyState() {
-    return { step: 1, service: null, date: null, hour: null, name: "", phone: "", car: "", problem: "", done: false };
+    return { step: 1, service: null, date: null, hour: null, name: "", phone: "", car: "", problem: "", consent: false, done: false };
   }
   var state = emptyState();
 
@@ -196,6 +196,13 @@
           '<div class="hints">' + PROBLEM_HINTS.map(function (h) {
             return '<button type="button" class="hint" data-hint="' + esc(h) + '">' + esc(h) + "</button>";
           }).join("") + "</div></div>" +
+        '<div class="field consent" id="fieldConsent">' +
+          '<label class="check">' +
+            '<input type="checkbox" class="check__input" id="inpConsent" name="consent" aria-describedby="consentError"' + (state.consent ? " checked" : "") + ">" +
+            '<span class="check__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+            '<span class="check__text">Даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a></span>' +
+          "</label>" +
+          '<p class="field__error" id="consentError">Нужно согласие на обработку данных</p></div>' +
         '<p class="form__note">Демо-сайт: данные никуда не отправляются и не сохраняются.</p>' +
         '<div class="panel__nav">' + backButton() +
         '<button type="submit" class="btn btn--primary">Записаться</button></div>' +
@@ -353,6 +360,8 @@
     if (p) state.phone = p.value;
     if (c) state.car = c.value;
     if (pr) state.problem = pr.value;
+    var cb = $("#inpConsent");
+    if (cb) state.consent = cb.checked;
   }
 
   function bindForm() {
@@ -368,6 +377,11 @@
       $("#fieldPhone").classList.remove("has-error");
     });
     name.addEventListener("input", function () { $("#fieldName").classList.remove("has-error"); });
+    var consent = $("#inpConsent");
+    consent.addEventListener("change", function () {
+      state.consent = consent.checked;
+      if (consent.checked) { $("#fieldConsent").classList.remove("has-error"); consent.removeAttribute("aria-invalid"); }
+    });
 
     // Автомобиль и проблема сразу появляются в «Ваша запись»
     form.addEventListener("input", function (e) {
@@ -379,10 +393,14 @@
       saveForm();
       var okName = state.name.length >= 2;
       var okPhone = phoneDigits(state.phone) === 11;
+      var okConsent = state.consent;
       $("#fieldName").classList.toggle("has-error", !okName);
       $("#fieldPhone").classList.toggle("has-error", !okPhone);
+      $("#fieldConsent").classList.toggle("has-error", !okConsent);
+      if (okConsent) consent.removeAttribute("aria-invalid"); else consent.setAttribute("aria-invalid", "true");
       if (!okName) { name.focus(); return; }
       if (!okPhone) { phone.focus(); return; }
+      if (!okConsent) { consent.focus(); return; }
       state.done = true;
       render({ focus: true });
     });
