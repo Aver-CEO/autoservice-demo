@@ -1,4 +1,4 @@
-/* ГАРАЖ 23 — демо-сайт. Онлайн-запись работает без бэкенда: данные никуда не отправляются. */
+/* ГАРАЖ 23, демо-сайт. Онлайн-запись работает без бэкенда: данные никуда не отправляются. */
 (function () {
   "use strict";
 
@@ -13,13 +13,12 @@
     { id: "tires", name: "Сезонная замена шин", desc: "Снятие, монтаж, балансировка четырёх колёс", price: 2000, duration: "≈ 40 мин" }
   ];
 
-  var BRANDS = ["Lada", "Kia", "Hyundai", "Toyota", "Volkswagen", "Renault", "Skoda", "Nissan", "Chevrolet", "Mitsubishi",
-    "Ford", "Mazda", "Haval", "Chery", "Geely", "Lexus", "BMW", "Mercedes-Benz", "Audi", "Другая марка"];
+  var PROBLEM_HINTS = ["Стук в подвеске", "Горит Check Engine", "Скрип тормозов", "Плановое ТО"];
 
   var FIRST_HOUR = 9;
   var LAST_HOUR = 18; // последний слот 18:00, сервис работает до 19:00
   var DAYS_AHEAD = 7;
-  var STEPS = 6;
+  var STEPS = 3;
 
   var DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
   var DOW_FULL = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
@@ -45,10 +44,6 @@
   }
   function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function dateLong(d) { return d.getDate() + " " + MONTHS[d.getMonth()] + ", " + DOW_FULL[d.getDay()]; }
-  function carLabel() {
-    if (!state.brand) return "";
-    return (state.brand + (state.model ? " " + state.model : "") + (state.year ? ", " + state.year : "")).trim();
-  }
 
   // Детерминированный «рандом»: занятые слоты одного дня не меняются при повторном открытии
   function seeded(str) {
@@ -101,9 +96,9 @@
     }).join("");
   }
 
-  // ---------- Онлайн-запись ----------
+  // ---------- Онлайн-запись: услуга, время, контакты ----------
   function emptyState() {
-    return { step: 1, service: null, brand: "", model: "", year: "", problem: "", problemSeen: false, date: null, hour: null, name: "", phone: "", done: false };
+    return { step: 1, service: null, date: null, hour: null, name: "", phone: "", car: "", problem: "", done: false };
   }
   var state = emptyState();
 
@@ -113,14 +108,8 @@
   var stepper = $("#stepper");
 
   function isComplete(step) {
-    switch (step) {
-      case 1: return !!state.service;
-      case 2: return !!(state.brand && state.model.trim().length >= 1 && state.year);
-      case 3: return state.problemSeen; // шаг необязательный, но его нужно пройти
-      case 4: return !!state.date;
-      case 5: return state.hour !== null;
-      case 6: return false;
-    }
+    if (step === 1) return !!state.service;
+    if (step === 2) return !!state.date && state.hour !== null;
     return false;
   }
   function firstIncomplete() {
@@ -136,125 +125,98 @@
     var parts = [];
     var s = findService(state.service);
     if (s && state.step !== 1) parts.push(s.name);
-    if (isComplete(2) && state.step !== 2) parts.push(carLabel());
-    if (state.date && state.step > 4) parts.push(state.date.getDate() + " " + MONTHS[state.date.getMonth()]);
-    if (state.hour !== null && state.step > 5) parts.push(hourLabel(state.hour));
+    if (isComplete(2) && state.step === 3) parts.push(state.date.getDate() + " " + MONTHS[state.date.getMonth()] + ", " + hourLabel(state.hour));
     if (!parts.length) return "";
     return '<div class="chosen">' + parts.map(function (p) { return '<span class="chip">' + esc(p) + "</span>"; }).join("") + "</div>";
   }
 
   function head(n, title, hint) {
     return chips() +
-      '<p class="panel__step">Шаг ' + n + ' из ' + STEPS + '</p>' +
-      '<h3 class="panel__title">' + title + '</h3>' +
-      (hint ? '<p class="panel__hint">' + hint + '</p>' : "");
+      '<p class="panel__step">Шаг ' + n + " из " + STEPS + "</p>" +
+      '<h3 class="panel__title">' + title + "</h3>" +
+      (hint ? '<p class="panel__hint">' + hint + "</p>" : "");
   }
 
-  function navButtons(nextLabel, nextEnabled) {
-    var back = state.step > 1 ? '<button type="button" class="btn btn--ghost" data-action="back">Назад</button>' : "";
-    return '<div class="panel__nav">' + back +
-      '<button type="button" class="btn btn--primary" data-action="next"' + (nextEnabled ? "" : " disabled") + ">" + nextLabel + "</button></div>";
+  function backButton() {
+    return '<button type="button" class="btn btn--ghost" data-action="back">Назад</button>';
   }
 
   function renderStep1() {
-    return head(1, "Выберите услугу", "Цена «от» — итог согласуем после осмотра, до начала работ.") +
+    return head(1, "Выберите услугу", "Цена «от»: итог согласуем после осмотра, до начала работ.") +
       '<div class="options">' + SERVICES.map(function (s) {
         var sel = state.service === s.id;
         return '<button type="button" class="option' + (sel ? " is-selected" : "") + '" data-pick-service="' + s.id + '" aria-pressed="' + sel + '">' +
           '<span class="option__main"><span class="option__title">' + esc(s.name) + '</span><span class="option__sub">' + esc(s.duration) + "</span></span>" +
           '<span class="option__price">' + price(s.price) + "</span></button>";
-      }).join("") + "</div>" +
-      navButtons("Далее", isComplete(1));
+      }).join("") + "</div>";
   }
 
   function renderStep2() {
-    var thisYear = new Date().getFullYear();
-    var years = [];
-    for (var y = thisYear; y >= 1995; y--) years.push(String(y));
-    years.push("старше 1995");
-    return head(2, "Ваш автомобиль", "Чтобы заранее подготовить запчасти и бокс.") +
-      '<div class="form form--car">' +
-        '<div class="field"><label for="selBrand">Марка</label>' +
-          '<div class="select"><select id="selBrand"><option value="">Выберите марку</option>' +
-          BRANDS.map(function (b) { return '<option' + (state.brand === b ? " selected" : "") + ">" + esc(b) + "</option>"; }).join("") +
-          "</select></div></div>" +
-        '<div class="field"><label for="inpModel">Модель</label>' +
-          '<input id="inpModel" type="text" placeholder="Например, Vesta или Rio" maxlength="40" autocomplete="off" value="' + esc(state.model) + '"></div>' +
-        '<div class="field"><label for="selYear">Год выпуска</label>' +
-          '<div class="select"><select id="selYear"><option value="">Год</option>' +
-          years.map(function (y) { return '<option' + (state.year === y ? " selected" : "") + ">" + y + "</option>"; }).join("") +
-          "</select></div></div>" +
-      "</div>" +
-      navButtons("Далее", isComplete(2));
+    var today = dateKey(new Date());
+    var dates = '<div class="dates">' + getDates().map(function (d) {
+      var key = dateKey(d);
+      var free = hasFreeSlots(d);
+      var selected = state.date && dateKey(state.date) === key;
+      var dow = key === today ? "сегодня" : DOW[d.getDay()];
+      return '<button type="button" class="date' + (selected ? " is-selected" : "") + '" data-pick-date="' + key + '"' + (free ? "" : " disabled") + ' aria-pressed="' + !!selected + '"' +
+        ' aria-label="' + dateLong(d) + (free ? "" : ", нет свободного времени") + '">' +
+        '<span class="date__dow">' + dow + '</span><span class="date__day">' + d.getDate() + '</span><span class="date__month">' + MONTHS_SHORT[d.getMonth()] + "</span></button>";
+    }).join("") + "</div>";
+
+    var times;
+    if (!state.date) {
+      times = '<p class="slots-empty">Выберите дату</p>';
+    } else {
+      times = '<p class="slots-day">' + esc(dateLong(state.date)) + "</p>" +
+        '<div class="slots">' + getSlots(state.date).map(function (s) {
+          return '<button type="button" class="slot' + (state.hour === s.hour ? " is-selected" : "") + '" data-pick-hour="' + s.hour + '"' +
+            (s.free ? "" : ' disabled aria-label="' + hourLabel(s.hour) + ', занято"') + ">" + hourLabel(s.hour) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="legend"><span><i class="free"></i>свободно</span><span><i class="busy"></i>занято</span></div>';
+    }
+
+    return head(2, "Выберите время", "Ближайшие 7 дней. Воскресенье выходной.") +
+      dates + '<div class="times" id="times">' + times + "</div>" +
+      '<div class="panel__nav">' + backButton() + "</div>";
   }
 
   function renderStep3() {
-    return head(3, "Что беспокоит?", "Необязательно. Пара слов поможет мастеру подготовиться.") +
-      '<div class="form">' +
-        '<div class="field"><label for="inpProblem">Описание проблемы</label>' +
-          '<textarea id="inpProblem" rows="4" maxlength="400" placeholder="Например: стук спереди справа на кочках, горит Check Engine">' + esc(state.problem) + "</textarea></div>" +
-        '<div class="hints">' + ["Стук в подвеске", "Горит Check Engine", "Скрип тормозов", "Плановое ТО"].map(function (h) {
-          return '<button type="button" class="hint" data-hint="' + esc(h) + '">' + esc(h) + "</button>";
-        }).join("") + "</div>" +
-      "</div>" +
-      navButtons(state.problem.trim() ? "Далее" : "Пропустить", true);
-  }
-
-  function renderStep4() {
-    var today = dateKey(new Date());
-    return head(4, "Выберите дату", "Ближайшие 7 дней. Воскресенье — выходной.") +
-      '<div class="dates">' + getDates().map(function (d) {
-        var key = dateKey(d);
-        var free = hasFreeSlots(d);
-        var selected = state.date && dateKey(state.date) === key;
-        var dow = key === today ? "сегодня" : DOW[d.getDay()];
-        return '<button type="button" class="date' + (selected ? " is-selected" : "") + '" data-pick-date="' + key + '"' + (free ? "" : " disabled") + ' aria-pressed="' + !!selected + '"' +
-          ' aria-label="' + dateLong(d) + (free ? "" : ", нет свободного времени") + '">' +
-          '<span class="date__dow">' + dow + '</span><span class="date__day">' + d.getDate() + '</span><span class="date__month">' + MONTHS_SHORT[d.getMonth()] + "</span></button>";
-      }).join("") + "</div>" +
-      navButtons("Далее", isComplete(4));
-  }
-
-  function renderStep5() {
-    var slots = getSlots(state.date);
-    return head(5, "Выберите время", esc(dateLong(state.date))) +
-      '<div class="slots">' + slots.map(function (s) {
-        return '<button type="button" class="slot' + (state.hour === s.hour ? " is-selected" : "") + '" data-pick-hour="' + s.hour + '"' +
-          (s.free ? "" : ' disabled aria-label="' + hourLabel(s.hour) + ', занято"') + ">" + hourLabel(s.hour) + "</button>";
-      }).join("") + "</div>" +
-      '<div class="legend"><span><i class="free"></i>свободно</span><span><i class="busy"></i>занято</span></div>' +
-      navButtons("Далее", isComplete(5));
-  }
-
-  function renderStep6() {
-    return head(6, "Ваши контакты", "Мастер позвонит, только если нужно уточнить детали.") +
+    return head(3, "Ваши контакты", "Мастер позвонит, только если нужно уточнить детали.") +
       '<form class="form" id="contactForm" novalidate>' +
         '<div class="field" id="fieldName"><label for="inpName">Имя</label>' +
-          '<input id="inpName" name="name" type="text" autocomplete="given-name" placeholder="Как к вам обращаться" value="' + esc(state.name) + '" maxlength="40">' +
+          '<input id="inpName" name="name" type="text" autocomplete="given-name" placeholder="Как к вам обращаться" value="' + esc(state.name) + '" maxlength="40" required>' +
           '<p class="field__error">Введите имя</p></div>' +
         '<div class="field" id="fieldPhone"><label for="inpPhone">Телефон</label>' +
-          '<input id="inpPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" value="' + esc(state.phone) + '">' +
+          '<input id="inpPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" value="' + esc(state.phone) + '" required>' +
           '<p class="field__error">Введите номер полностью: 10 цифр после +7 или 8</p></div>' +
+        '<div class="field"><label for="inpCar">Автомобиль <span class="field__opt">необязательно</span></label>' +
+          '<input id="inpCar" name="car" type="text" autocomplete="off" placeholder="Например, Kia Rio 2017" value="' + esc(state.car) + '" maxlength="60"></div>' +
+        '<div class="field"><label for="inpProblem">Что беспокоит <span class="field__opt">необязательно</span></label>' +
+          '<textarea id="inpProblem" name="problem" rows="3" maxlength="400" placeholder="Например: стук спереди справа на кочках">' + esc(state.problem) + "</textarea>" +
+          '<div class="hints">' + PROBLEM_HINTS.map(function (h) {
+            return '<button type="button" class="hint" data-hint="' + esc(h) + '">' + esc(h) + "</button>";
+          }).join("") + "</div></div>" +
         '<p class="form__note">Демо-сайт: данные никуда не отправляются и не сохраняются.</p>' +
-        '<div class="panel__nav"><button type="button" class="btn btn--ghost" data-action="back">Назад</button>' +
+        '<div class="panel__nav">' + backButton() +
         '<button type="submit" class="btn btn--primary">Записаться</button></div>' +
       "</form>";
   }
 
   function summaryList() {
     var s = findService(state.service);
+    var car = state.car.trim(), problem = state.problem.trim();
     function row(label, value) {
       return "<div><dt>" + label + "</dt><dd" + (value ? "" : ' class="is-empty"') + ">" + (value ? esc(value) : "не выбрано") + "</dd></div>";
     }
     return '<dl class="summary__list">' +
       row("Услуга", s ? s.name + " · " + s.duration : "") +
-      row("Авто", isComplete(2) ? carLabel() : "") +
-      (state.problem.trim() ? row("Проблема", state.problem.trim()) : "") +
       row("Дата", state.date ? dateLong(state.date) : "") +
       row("Время", state.hour !== null ? hourLabel(state.hour) : "") +
+      (car ? row("Авто", car) : "") +
+      (problem ? row("Проблема", problem) : "") +
       (state.done ? row("Имя", state.name) + row("Телефон", state.phone) : "") +
       "</dl>" +
-      '<div class="summary__total"><span>Стоимость</span><strong>' + (s ? price(s.price) : "—") + "</strong></div>";
+      '<div class="summary__total"><span>Стоимость</span><strong' + (s ? "" : ' class="is-empty"') + ">" + (s ? price(s.price) : "после выбора услуги") + "</strong></div>";
   }
 
   function renderDone() {
@@ -273,11 +235,11 @@
     "</div>";
   }
 
-  function render(opts) {
-    opts = opts || {};
-    app.classList.toggle("is-done", state.done);
-    stepper.classList.toggle("is-hidden", state.done);
+  function renderSummary() {
+    summary.innerHTML = '<p class="summary__title">Ваша запись</p>' + summaryList();
+  }
 
+  function renderStepper() {
     $all("li", stepper).forEach(function (li) {
       var n = Number(li.getAttribute("data-step"));
       var btn = $("button", li);
@@ -286,27 +248,17 @@
       btn.disabled = !canOpen(n);
       if (n === state.step) btn.setAttribute("aria-current", "step"); else btn.removeAttribute("aria-current");
     });
-
-    panel.innerHTML = state.done ? renderDone() : [null, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5, renderStep6][state.step]();
-    summary.innerHTML = '<p class="summary__title">Ваша запись</p>' + summaryList();
-
-    if (!state.done) {
-      if (state.step === 2) bindCar();
-      if (state.step === 3) bindProblem();
-      if (state.step === 6) bindForm();
-    }
-    if (opts.focus) focusPanel();
   }
 
-  function refreshSide() {
-    summary.innerHTML = '<p class="summary__title">Ваша запись</p>' + summaryList();
-    var next = $('[data-action="next"]', panel);
-    if (next) next.disabled = !isComplete(state.step) && state.step !== 3;
-    $all("li", stepper).forEach(function (li) {
-      var n = Number(li.getAttribute("data-step"));
-      $("button", li).disabled = !canOpen(n);
-      li.classList.toggle("is-done", n !== state.step && isComplete(n));
-    });
+  function render(opts) {
+    opts = opts || {};
+    app.classList.toggle("is-done", state.done);
+    stepper.classList.toggle("is-hidden", state.done);
+    renderStepper();
+    panel.innerHTML = state.done ? renderDone() : [null, renderStep1, renderStep2, renderStep3][state.step]();
+    renderSummary();
+    if (!state.done && state.step === 3) bindForm();
+    if (opts.focus) focusPanel();
   }
 
   function focusPanel() {
@@ -324,9 +276,10 @@
     render({ focus: true });
   }
 
-  function advanceAfterPick() {
+  // Короткая пауза, чтобы было видно выбранный вариант, затем следующий шаг
+  function advanceTo(step) {
     render();
-    setTimeout(function () { goTo(Math.min(firstIncomplete(), STEPS)); }, 180);
+    setTimeout(function () { goTo(step); }, 180);
   }
 
   panel.addEventListener("click", function (e) {
@@ -335,26 +288,27 @@
 
     if (t.hasAttribute("data-pick-service")) {
       state.service = t.getAttribute("data-pick-service");
-      advanceAfterPick();
+      advanceTo(2);
     } else if (t.hasAttribute("data-pick-date")) {
       var key = t.getAttribute("data-pick-date");
-      var picked = getDates().filter(function (d) { return dateKey(d) === key; })[0];
       if (!state.date || dateKey(state.date) !== key) state.hour = null;
-      state.date = picked;
-      advanceAfterPick();
+      state.date = getDates().filter(function (d) { return dateKey(d) === key; })[0];
+      render();
+      // На телефоне слоты оказываются под датами: подтягиваем их в зону видимости
+      var times = $("#times");
+      var r = times.getBoundingClientRect();
+      if (r.bottom > window.innerHeight) {
+        window.scrollTo({ top: window.pageYOffset + r.bottom - window.innerHeight + 24, behavior: "smooth" });
+      }
     } else if (t.hasAttribute("data-pick-hour")) {
       state.hour = Number(t.getAttribute("data-pick-hour"));
-      advanceAfterPick();
+      advanceTo(3);
     } else if (t.hasAttribute("data-hint")) {
       var ta = $("#inpProblem");
       var h = t.getAttribute("data-hint");
       ta.value = ta.value.trim() ? ta.value.trim() + ", " + h.toLowerCase() : h;
-      ta.dispatchEvent(new Event("input"));
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
       ta.focus();
-    } else if (t.getAttribute("data-action") === "next") {
-      saveForm();
-      if (state.step === 3) state.problemSeen = true;
-      goTo(state.step + 1);
     } else if (t.getAttribute("data-action") === "back") {
       saveForm();
       goTo(state.step - 1);
@@ -366,29 +320,10 @@
 
   stepper.addEventListener("click", function (e) {
     var li = e.target.closest("li");
-    if (!li) return;
+    if (!li || $("button", li).disabled) return;
     saveForm();
     goTo(Number(li.getAttribute("data-step")));
   });
-
-  function bindCar() {
-    var b = $("#selBrand"), m = $("#inpModel"), y = $("#selYear");
-    function sync() { state.brand = b.value; state.model = m.value.trim(); state.year = y.value; refreshSide(); }
-    b.addEventListener("change", function () { sync(); if (b.value && !m.value) m.focus(); });
-    m.addEventListener("input", sync);
-    y.addEventListener("change", sync);
-    m.addEventListener("keydown", function (e) { if (e.key === "Enter" && isComplete(2)) goTo(3); });
-  }
-
-  function bindProblem() {
-    var ta = $("#inpProblem");
-    ta.addEventListener("input", function () {
-      state.problem = ta.value;
-      var next = $('[data-action="next"]', panel);
-      if (next) next.textContent = ta.value.trim() ? "Далее" : "Пропустить";
-      refreshSide();
-    });
-  }
 
   // ---------- Форма контактов ----------
   function formatPhone(d) {
@@ -402,10 +337,22 @@
   }
   function phoneDigits(v) { return v.replace(/\D/g, "").length; }
 
+  // Номер всегда +7 и 10 цифр. Лишнюю 8 или 7 после «+7» убираем, только когда цифр больше 11:
+  // так «+7» + «8918…» и «+7» + «+7 918…» превращаются в +7 (918), а код 861 не теряет восьмёрку.
+  function normalizePhone(value) {
+    var d = value.replace(/\D/g, "");
+    if (d.length > 11 && d[0] === "7" && (d[1] === "8" || d[1] === "7")) d = "7" + d.slice(2);
+    if (d[0] === "8") d = "7" + d.slice(1);
+    else if (d.length && d[0] !== "7") d = "7" + d;
+    return d.slice(0, 11);
+  }
+
   function saveForm() {
-    var n = $("#inpName"), p = $("#inpPhone");
+    var n = $("#inpName"), p = $("#inpPhone"), c = $("#inpCar"), pr = $("#inpProblem");
     if (n) state.name = n.value.trim();
     if (p) state.phone = p.value;
+    if (c) state.car = c.value;
+    if (pr) state.problem = pr.value;
   }
 
   function bindForm() {
@@ -415,20 +362,17 @@
 
     phone.addEventListener("focus", function () { if (!phone.value) phone.value = "+7 "; });
     phone.addEventListener("blur", function () { if (phoneDigits(phone.value) <= 1) phone.value = ""; });
-    var prev = phoneDigits(phone.value);
     phone.addEventListener("input", function () {
-      var d = phone.value.replace(/\D/g, "");
-      // Набор с «8…» или «+7…»: первую 8/7 считаем кодом страны
-      if (prev <= 1 && d.length >= 2 && d[0] === "7" && (d[1] === "8" || d[1] === "7")) d = "7" + d.slice(2);
-      else if (d.length > 11 && d[0] === "7" && (d[1] === "8" || d[1] === "7")) d = "7" + d.slice(2);
-      if (d[0] === "8") d = "7" + d.slice(1);
-      else if (d.length && d[0] !== "7") d = "7" + d;
-      d = d.slice(0, 11);
+      var d = normalizePhone(phone.value);
       phone.value = d.length ? formatPhone(d) : "";
-      prev = phoneDigits(phone.value);
       $("#fieldPhone").classList.remove("has-error");
     });
     name.addEventListener("input", function () { $("#fieldName").classList.remove("has-error"); });
+
+    // Автомобиль и проблема сразу появляются в «Ваша запись»
+    form.addEventListener("input", function (e) {
+      if (e.target.id === "inpCar" || e.target.id === "inpProblem") { saveForm(); renderSummary(); }
+    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
