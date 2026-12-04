@@ -426,8 +426,6 @@
     var top = app.getBoundingClientRect().top + window.pageYOffset - $("#header").offsetHeight - 12;
     window.scrollTo({ top: top, behavior: scrollBehavior() });
     panel.focus({ preventScroll: true });
-    var s = findService(state.service);
-    if (s) toast("Услуга выбрана: " + s.name);
   });
 
   // ---------- Демо-кнопки мессенджеров и телефона ----------
