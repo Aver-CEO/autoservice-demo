@@ -433,6 +433,22 @@
     });
   });
 
+  // ---------- Карта по нажатию ----------
+  var mapLoad = $("#mapLoad");
+  if (mapLoad) {
+    mapLoad.addEventListener("click", function () {
+      var frame = document.createElement("iframe");
+      frame.src = mapLoad.getAttribute("data-src");
+      frame.title = "Карта";
+      frame.loading = "lazy";
+      frame.width = "100%";
+      frame.height = "100%";
+      frame.setAttribute("allowfullscreen", "");
+      $("#map").replaceChild(frame, mapLoad);
+      frame.focus();
+    });
+  }
+
   var toastEl = $("#toast"), toastTimer;
   function toast(msg) {
     toastEl.textContent = msg;
