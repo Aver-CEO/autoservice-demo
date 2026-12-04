@@ -38,11 +38,10 @@
     "priceRange": "от 1000 ₽"
   }
   </script>
-  <meta name="theme-color" content="#16181b">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316181b'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23ff8a1f'%3E23%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+  <meta name="theme-color" content="#F2EFE9">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' fill='%23E8641B' stroke='%231A1A1A' stroke-width='2'/%3E%3Ctext x='16' y='22.5' font-family='Arial,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='%231A1A1A'%3E23%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/oswald-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -69,21 +68,26 @@
 
     <!-- 1. Первый экран -->
     <section class="hero" id="hero">
-      <picture class="hero__bg">
-        <source media="(max-width: 700px)" srcset="img/hero-m.jpg">
-        <img src="img/hero.jpg" alt="Ремонтная зона автосервиса с подъёмниками" width="1600" height="1067" fetchpriority="high">
-      </picture>
-      <div class="container hero__content">
-        <p class="hero__eyebrow">Автосервис · Пн-Сб 9:00-19:00</p>
-        <h1 class="hero__title">ГАРАЖ <span>23</span></h1>
-        <p class="hero__lead">Ремонт и обслуживание автомобилей. Запишитесь онлайн, без звонков и ожидания на линии.</p>
-        <div class="rating">
-          <span class="rating__stars" aria-hidden="true">★★★★★</span>
-          <span class="rating__value">4.9</span>
-          <span class="rating__src">на Яндекс Картах</span>
-          <span class="rating__demo">демо-данные</span>
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <p class="hero__meta">Пн-Сб 9:00-19:00 · ул. Примерная, 23</p>
+          <h1 class="hero__title">ГАРАЖ <span>23</span></h1>
+          <p class="hero__lead">Ремонт и обслуживание автомобилей. Запишитесь онлайн, без звонков и ожидания на линии.</p>
+          <div class="rating">
+            <span class="rating__stars" aria-hidden="true">★★★★★</span>
+            <span class="rating__value">4.9</span>
+            <span class="rating__src">на Яндекс Картах</span>
+            <span class="rating__demo">демо-данные</span>
+          </div>
+          <a href="#booking" class="btn btn--primary btn--xl" id="heroCta">Записаться на ремонт</a>
         </div>
-        <a href="#booking" class="btn btn--primary btn--xl" id="heroCta">Записаться на ремонт</a>
+        <figure class="hero__photo">
+          <picture class="frame">
+            <source media="(min-width: 900px)" srcset="img/hero-m.jpg">
+            <img src="img/hero.jpg" alt="Ремонтная зона автосервиса с подъёмниками" width="1600" height="1067" fetchpriority="high">
+          </picture>
+          <figcaption class="caption">Бокс 2</figcaption>
+        </figure>
       </div>
       <div class="stripes" aria-hidden="true"></div>
     </section>
@@ -96,7 +100,10 @@
           <h2 class="section__title">Что делаем</h2>
           <p class="section__sub">Цены «от»: точную стоимость назовём после осмотра и согласуем до начала работ.</p>
         </div>
-        <ul class="services" id="servicesList"></ul>
+        <div class="order">
+          <div class="order__head" aria-hidden="true"><span>№</span><span>Работа</span><span>Время</span><span>Цена</span><span></span></div>
+          <ol class="order__rows" id="servicesList"></ol>
+        </div>
       </div>
     </section>
 
@@ -109,22 +116,22 @@
         </div>
         <ul class="why">
           <li class="why__item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M15 16l2 2 4-4"/></svg>
+            <span class="why__num">01</span>
             <h3>Согласуем стоимость до начала работ</h3>
             <p>Сначала осмотр и смета. Если найдём что-то ещё, сначала позвоним и согласуем.</p>
           </li>
           <li class="why__item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>
+            <span class="why__num">02</span>
             <h3>Покажем заменённые запчасти</h3>
             <p>Старые детали отдаём вам в руки: видно, что и почему поменяли.</p>
           </li>
           <li class="why__item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+            <span class="why__num">03</span>
             <h3>Гарантия на работы</h3>
             <p>Даём письменную гарантию на выполненные работы и установленные у нас запчасти.</p>
           </li>
           <li class="why__item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M6 18v2M18 18v2"/></svg>
+            <span class="why__num">04</span>
             <h3>Можно ждать в зоне отдыха</h3>
             <p>Кофе, Wi-Fi и окно в ремонтную зону. Можно смотреть, как работаем с вашей машиной.</p>
           </li>
@@ -147,14 +154,14 @@
           <h2 class="section__title">Как у нас в боксах</h2>
         </div>
         <div class="gallery">
-          <figure class="gallery__item gallery__item--wide"><img src="img/work-1.jpg" alt="Автомобиль на подъёмнике" loading="lazy" width="900" height="600"><figcaption>Подъёмник</figcaption></figure>
-          <figure class="gallery__item"><img src="img/work-2.jpg" alt="Механик ремонтирует двигатель" loading="lazy" width="900" height="600"><figcaption>Ремонт двигателя</figcaption></figure>
-          <figure class="gallery__item"><img src="img/work-3.jpg" alt="Проверка блока предохранителей" loading="lazy" width="900" height="600"><figcaption>Автоэлектрика</figcaption></figure>
-          <figure class="gallery__item"><img src="img/work-4.jpg" alt="Механик снимает колесо" loading="lazy" width="900" height="600"><figcaption>Шиномонтаж</figcaption></figure>
-          <figure class="gallery__item"><img src="img/work-5.jpg" alt="Замена масла в двигателе" loading="lazy" width="900" height="600"><figcaption>ТО и масло</figcaption></figure>
-          <figure class="gallery__item"><img src="img/work-6.jpg" alt="Мастер за ноутбуком в автосервисе" loading="lazy" width="900" height="600"><figcaption>Диагностика</figcaption></figure>
-          <figure class="gallery__item"><img src="img/work-7.jpg" alt="Мастер осматривает автомобиль снизу" loading="lazy" width="900" height="600"><figcaption>Осмотр ходовой</figcaption></figure>
-          <figure class="gallery__item gallery__item--wide"><img src="img/work-8.jpg" alt="Автомобиль с открытым капотом в ремонтной зоне" loading="lazy" width="900" height="600"><figcaption>Ремонтная зона</figcaption></figure>
+          <figure class="gallery__item"><div class="frame"><img src="img/work-1.jpg" alt="Автомобиль на подъёмнике" loading="lazy" width="900" height="600"></div><figcaption class="caption">Подъёмник</figcaption></figure>
+          <figure class="gallery__item"><div class="frame"><img src="img/work-2.jpg" alt="Механик ремонтирует двигатель" loading="lazy" width="900" height="600"></div><figcaption class="caption">Ремонт двигателя</figcaption></figure>
+          <figure class="gallery__item"><div class="frame"><img src="img/work-3.jpg" alt="Проверка блока предохранителей" loading="lazy" width="900" height="600"></div><figcaption class="caption">Автоэлектрика</figcaption></figure>
+          <figure class="gallery__item"><div class="frame"><img src="img/work-4.jpg" alt="Механик снимает колесо" loading="lazy" width="900" height="600"></div><figcaption class="caption">Шиномонтаж</figcaption></figure>
+          <figure class="gallery__item"><div class="frame"><img src="img/work-5.jpg" alt="Замена масла в двигателе" loading="lazy" width="900" height="600"></div><figcaption class="caption">ТО и масло</figcaption></figure>
+          <figure class="gallery__item"><div class="frame"><img src="img/work-6.jpg" alt="Мастер за ноутбуком в автосервисе" loading="lazy" width="900" height="600"></div><figcaption class="caption">Диагностика</figcaption></figure>
+          <figure class="gallery__item"><div class="frame"><img src="img/work-7.jpg" alt="Мастер осматривает автомобиль снизу" loading="lazy" width="900" height="600"></div><figcaption class="caption">Осмотр ходовой</figcaption></figure>
+          <figure class="gallery__item"><div class="frame"><img src="img/work-8.jpg" alt="Автомобиль с открытым капотом в ремонтной зоне" loading="lazy" width="900" height="600"></div><figcaption class="caption">Ремонтная зона</figcaption></figure>
         </div>
       </div>
     </section>
@@ -218,7 +225,7 @@
           <dl class="contacts__list">
             <div><dt>Адрес</dt><dd>г. Город, ул. Примерная, 23, бокс 4</dd></div>
             <div><dt>График</dt><dd>Пн-Сб 9:00-19:00, воскресенье выходной</dd></div>
-            <div><dt>Телефон</dt><dd><a href="#" class="contacts__phone" data-demo-text="Демо: здесь будет номер автосервиса">+7 (000) 000-00-00</a></dd></div>
+            <div><dt>Телефон</dt><dd><a href="#" class="contacts__phone mono" data-demo-text="Демо: здесь будет номер автосервиса">+7 (000) 000-00-00</a></dd></div>
           </dl>
           <div class="contacts__btns">
             <a href="#" class="btn btn--ghost" data-demo="Telegram">Telegram</a>
@@ -234,7 +241,7 @@
               <span class="map__hint">Загрузится Яндекс Карта. Яндекс может сохранить свои cookie.</span>
             </button>
           </div>
-          <p class="map__caption">Демо: на сайте автосервиса здесь будет точка с его адресом.</p>
+          <p class="map__caption caption">Демо: на сайте автосервиса здесь будет точка с его адресом.</p>
         </div>
       </div>
     </section>

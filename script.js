@@ -25,8 +25,6 @@
   var MONTHS_SHORT = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
   var MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 
-  var CLOCK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-
   // ---------- Утилиты ----------
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -90,11 +88,9 @@
         '<span class="service__num">' + pad(i + 1) + '</span>' +
         '<h3 class="service__name">' + esc(s.name) + '</h3>' +
         '<p class="service__desc">' + esc(s.desc) + '</p>' +
-        '<div class="service__meta">' +
-          '<span class="service__price">' + price(s.price) + '</span>' +
-          '<span class="duration">' + CLOCK_ICON + esc(s.duration) + '</span>' +
-        '</div>' +
-        '<a href="#booking" class="btn btn--ghost btn--block" data-book-service="' + s.id + '">Записаться</a>' +
+        '<span class="service__time">' + esc(s.duration) + '</span>' +
+        '<span class="service__price">' + price(s.price) + '</span>' +
+        '<a href="#booking" class="btn btn--ghost service__book" data-book-service="' + s.id + '" aria-label="Записаться: ' + esc(s.name) + '">Записаться</a>' +
       '</li>';
     }).join("");
   }
@@ -219,20 +215,27 @@
       return "<div><dt>" + label + "</dt><dd" + (value ? "" : ' class="is-empty"') + ">" + (value ? esc(value) : "не выбрано") + "</dd></div>";
     }
     return '<dl class="summary__list">' +
-      row("Услуга", s ? s.name + " · " + s.duration : "") +
+      row("Услуга", s ? s.name : "") +
+      (s ? row("Длительность", s.duration) : "") +
       row("Дата", state.date ? dateLong(state.date) : "") +
       row("Время", state.hour !== null ? hourLabel(state.hour) : "") +
       (car ? row("Авто", car) : "") +
       (problem ? row("Проблема", problem) : "") +
       (state.done ? row("Имя", state.name) + row("Телефон", state.phone) : "") +
       "</dl>" +
-      '<div class="summary__total"><span>Стоимость</span><strong' + (s ? "" : ' class="is-empty"') + ">" + (s ? price(s.price) : "не выбрано") + "</strong></div>";
+      '<div class="summary__total"><span>Итого</span><strong' + (s ? "" : ' class="is-empty"') + ">" + (s ? price(s.price) : "не выбрано") + "</strong></div>";
+  }
+
+  // Номер записи: один и тот же для одной даты и часа
+  function bookingNumber() {
+    var n = Math.floor(seeded("garage23|no|" + dateKey(state.date) + "|" + state.hour)() * 10000);
+    return "23-" + ("000" + n).slice(-4);
   }
 
   function renderDone() {
     return '<div class="success">' +
-      '<div class="success__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
-      '<h3 class="success__title">Вы записаны!</h3>' +
+      '<p class="success__no">Запись № ' + bookingNumber() + "</p>" +
+      '<h3 class="success__title">Вы записаны</h3>' +
       '<p class="success__text">' + esc(state.name) + ", ждём вас в ГАРАЖ 23. Бокс подготовим к вашему приезду.</p>" +
       '<div class="ticket">' + summaryList() + "</div>" +
       '<aside class="pitch">' +
@@ -246,7 +249,7 @@
   }
 
   function renderSummary() {
-    summary.innerHTML = '<p class="summary__title">Ваша запись</p>' + summaryList();
+    summary.innerHTML = '<p class="summary__title">Заказ-наряд</p>' + summaryList();
   }
 
   function renderStepper() {
