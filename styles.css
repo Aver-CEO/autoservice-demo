@@ -77,7 +77,8 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
 .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 18px; }
 .mono { font-family: var(--mono); font-weight: 500; }
 .caption { margin-top: 8px; font: 500 13px/1.4 var(--body); color: var(--muted); }
-.frame { display: block; border: 1px solid var(--ink); background: var(--paper-2); overflow: hidden; }
+/* Фото без рамки; фон --paper-2 держит место, пока снимок не загрузился */
+.frame { display: block; background: var(--paper-2); overflow: hidden; }
 .frame img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Демо-плашка ---------- */
@@ -381,7 +382,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 8px); }
 .contacts__btns { display: flex; gap: 10px; margin-top: 24px; }
 .contacts__btns .btn { flex: 1; }
 .contacts__map { display: flex; flex-direction: column; }
-.map { height: 280px; border: 1px solid var(--ink); background: var(--paper-2); overflow: hidden; }
+.map { height: 280px; border: 1px solid var(--rule); background: var(--paper-2); overflow: hidden; }
 .map iframe { display: block; width: 100%; height: 100%; border: 0; }
 .map__load {
   width: 100%; height: 100%;
