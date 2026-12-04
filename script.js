@@ -4,13 +4,13 @@
 
   // ---------- Данные ----------
   var SERVICES = [
-    { id: "to", name: "ТО и замена масла", desc: "Масло, фильтры, проверка жидкостей и ходовой по регламенту", price: 1500, duration: "≈ 1 ч" },
-    { id: "diag", name: "Компьютерная диагностика", desc: "Считываем ошибки всех блоков, объясняем, что срочно, а что подождёт", price: 1000, duration: "≈ 40 мин" },
-    { id: "align", name: "Развал-схождение", desc: "3D-стенд, распечатка параметров до и после регулировки", price: 2000, duration: "≈ 1 ч" },
+    { id: "to", name: "ТО и замена масла", desc: "Масло, фильтры, проверка жидкостей и ходовой по регламенту", price: 1500, duration: "~ 1 ч" },
+    { id: "diag", name: "Компьютерная диагностика", desc: "Считываем ошибки всех блоков, объясняем, что срочно, а что подождёт", price: 1000, duration: "~ 40 мин" },
+    { id: "align", name: "Развал-схождение", desc: "3D-стенд, распечатка параметров до и после регулировки", price: 2000, duration: "~ 1 ч" },
     { id: "susp", name: "Ремонт подвески", desc: "Стойки, рычаги, сайлентблоки, шаровые. Находим стук и устраняем", price: 2500, duration: "от 2 ч" },
-    { id: "brakes", name: "Тормозная система", desc: "Колодки, диски, суппорты, замена тормозной жидкости", price: 1500, duration: "≈ 1,5 ч" },
+    { id: "brakes", name: "Тормозная система", desc: "Колодки, диски, суппорты, замена тормозной жидкости", price: 1500, duration: "~ 1,5 ч" },
     { id: "elec", name: "Автоэлектрика", desc: "Проводка, генератор, стартер, свет, сигнализации", price: 1500, duration: "от 1 ч" },
-    { id: "tires", name: "Сезонная замена шин", desc: "Снятие, монтаж, балансировка четырёх колёс", price: 2000, duration: "≈ 40 мин" }
+    { id: "tires", name: "Сезонная замена шин", desc: "Снятие, монтаж, балансировка четырёх колёс", price: 2000, duration: "~ 40 мин" }
   ];
 
   var PROBLEM_HINTS = ["Стук в подвеске", "Горит Check Engine", "Скрип тормозов", "Плановое ТО"];
@@ -211,17 +211,19 @@
   function summaryList() {
     var s = findService(state.service);
     var car = state.car.trim(), problem = state.problem.trim();
-    function row(label, value) {
-      return "<div><dt>" + label + "</dt><dd" + (value ? "" : ' class="is-empty"') + ">" + (value ? esc(value) : "не выбрано") + "</dd></div>";
+    // Цифры (время, длительность, телефон) моноширинным, слова обычным шрифтом
+    function row(label, value, num) {
+      var cls = value ? (num ? "is-num" : "") : "is-empty";
+      return "<div><dt>" + label + "</dt><dd" + (cls ? ' class="' + cls + '"' : "") + ">" + (value ? esc(value) : "не выбрано") + "</dd></div>";
     }
     return '<dl class="summary__list">' +
       row("Услуга", s ? s.name : "") +
-      (s ? row("Длительность", s.duration) : "") +
+      (s ? row("Длительность", s.duration, true) : "") +
       row("Дата", state.date ? dateLong(state.date) : "") +
-      row("Время", state.hour !== null ? hourLabel(state.hour) : "") +
+      row("Время", state.hour !== null ? hourLabel(state.hour) : "", true) +
       (car ? row("Авто", car) : "") +
       (problem ? row("Проблема", problem) : "") +
-      (state.done ? row("Имя", state.name) + row("Телефон", state.phone) : "") +
+      (state.done ? row("Имя", state.name) + row("Телефон", state.phone, true) : "") +
       "</dl>" +
       '<div class="summary__total"><span>Итого</span><strong' + (s ? "" : ' class="is-empty"') + ">" + (s ? price(s.price) : "не выбрано") + "</strong></div>";
   }
@@ -234,7 +236,7 @@
 
   function renderDone() {
     return '<div class="success">' +
-      '<p class="success__no">Запись № ' + bookingNumber() + "</p>" +
+      '<p class="success__no">Запись № <span class="mono">' + bookingNumber() + "</span></p>" +
       '<h3 class="success__title">Вы записаны</h3>' +
       '<p class="success__text">' + esc(state.name) + ", ждём вас в ГАРАЖ 23. Бокс подготовим к вашему приезду.</p>" +
       '<div class="ticket">' + summaryList() + "</div>" +
